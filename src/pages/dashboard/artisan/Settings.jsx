@@ -26,7 +26,6 @@ const ArtisanSettings = () => {
   };
 
   return (
-    <DashboardLayout role="artisan">
       <div className="max-w-2xl">
         <h1 className="text-3xl font-bold text-foreground mb-6">Settings</h1>
 
@@ -115,7 +114,6 @@ const ArtisanSettings = () => {
           </CardContent>
         </Card>
       </div>
-    </DashboardLayout>
   );
 };
 

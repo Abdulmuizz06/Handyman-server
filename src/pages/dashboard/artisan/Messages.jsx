@@ -61,7 +61,6 @@ const ArtisanMessages = () => {
   const selectedConversation = conversations.find((c) => c.id === selectedId);
 
   return (
-    <DashboardLayout role="artisan">
       <div className="h-[calc(100vh-4rem)] flex flex-col">
         <h1 className="text-3xl font-bold text-foreground mb-6">Messages</h1>
 
@@ -79,7 +78,6 @@ const ArtisanMessages = () => {
           </div>
         </div>
       </div>
-    </DashboardLayout>
   );
 };
 

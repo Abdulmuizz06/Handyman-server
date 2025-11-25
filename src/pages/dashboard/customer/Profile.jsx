@@ -22,7 +22,6 @@ const CustomerProfile = () => {
   };
 
   return (
-    <DashboardLayout role="customer">
       <div className="max-w-2xl">
         <h1 className="text-3xl font-bold text-foreground mb-6">My Profile</h1>
 
@@ -89,7 +88,6 @@ const CustomerProfile = () => {
           </CardContent>
         </Card>
       </div>
-    </DashboardLayout>
   );
 };
 

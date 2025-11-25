@@ -1,8 +1,10 @@
-import React, { useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
-import Button from '../components/Button';
+import { useState, useContext } from 'react';
+import { Link, useLocation, useNavigate, Outlet, Navigate } from 'react-router-dom';
+import { account } from '../lib/appwrite';
+import { UserContext } from '../context/userContext';
 
-const DashboardLayout = ({ children, role = 'customer' }) => {
+const DashboardLayout = () => {
+  const { user, setUser } = useContext(UserContext); // <-- THIS IS IMPORTANT
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
@@ -23,16 +25,24 @@ const DashboardLayout = ({ children, role = 'customer' }) => {
     { name: 'Settings', path: '/dashboard/artisan/settings', icon: '⚙️' },
   ];
 
-  const links = role === 'customer' ? customerLinks : artisanLinks;
+  const links = user?.role === 'customer' ? customerLinks : artisanLinks;
 
-  const handleLogout = () => {
-    // TODO: connect to API
-    console.log('Logging out...');
-    navigate('/');
-  };
+  const handleLogout = async () => {
+  try {
+    await account.deleteSession({
+      sessionId: "current"
+    });
+    setUser(null);
+    navigate("/auth/login");
+  } catch (error) {
+    console.error("Logout failed:", error);
+  }
+};
+
+
 
   return (
-    <div className="flex h-screen bg-background">
+    <>{user != null ? (<div className="flex h-screen bg-background">
       {/* Sidebar */}
       <aside
         className={`${
@@ -44,14 +54,26 @@ const DashboardLayout = ({ children, role = 'customer' }) => {
           <div className="flex items-center justify-between p-4 border-b border-sidebar-border">
             <Link to="/" className="flex items-center space-x-2">
               <span className="text-2xl">🔧</span>
-              <span className="text-xl font-bold text-sidebar-foreground">FixItNow</span>
+              <span className="text-xl font-bold text-sidebar-foreground">
+                FixItNow
+              </span>
             </Link>
             <button
               onClick={() => setIsSidebarOpen(false)}
               className="md:hidden text-sidebar-foreground"
             >
-              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+              <svg
+                className="w-6 h-6"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M6 18L18 6M6 6l12 12"
+                />
               </svg>
             </button>
           </div>
@@ -95,24 +117,34 @@ const DashboardLayout = ({ children, role = 'customer' }) => {
             onClick={() => setIsSidebarOpen(true)}
             className="md:hidden text-foreground"
           >
-            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+            <svg
+              className="w-6 h-6"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M4 6h16M4 12h16M4 18h16"
+              />
             </svg>
           </button>
-          
+
           <div className="flex items-center space-x-4 ml-auto">
             <span className="text-sm text-muted-foreground hidden md:inline">
-              Welcome back, {role === 'customer' ? 'Customer' : 'Artisan'}!
+              Welcome back, {user?.role === 'customer' ? 'Customer' : 'Artisan'}!
             </span>
             <div className="w-10 h-10 rounded-full bg-primary text-primary-foreground flex items-center justify-center font-semibold">
-              {role === 'customer' ? 'C' : 'A'}
+              {user?.role === 'customer' ? 'C' : 'A'}
             </div>
           </div>
         </header>
 
         {/* Page Content */}
         <main className="flex-1 overflow-y-auto p-4 md:p-6">
-          {children}
+          <Outlet />
         </main>
       </div>
 
@@ -123,7 +155,9 @@ const DashboardLayout = ({ children, role = 'customer' }) => {
           onClick={() => setIsSidebarOpen(false)}
         />
       )}
-    </div>
+    </div>) : (
+        <Navigate to="/auth/login" />
+      )}</>
   );
 };
 

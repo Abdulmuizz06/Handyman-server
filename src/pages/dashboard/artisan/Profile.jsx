@@ -31,7 +31,6 @@ const ArtisanProfile = () => {
   };
 
   return (
-    <DashboardLayout role="artisan">
       <div className="max-w-3xl">
         <h1 className="text-3xl font-bold text-foreground mb-6">My Profile</h1>
 
@@ -145,7 +144,6 @@ const ArtisanProfile = () => {
           </CardContent>
         </Card>
       </div>
-    </DashboardLayout>
   );
 };
 

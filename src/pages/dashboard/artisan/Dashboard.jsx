@@ -11,7 +11,7 @@ const ArtisanDashboard = () => {
   );
 
   return (
-    <DashboardLayout role="artisan">
+
       <div>
         <h1 className="text-3xl font-bold text-foreground mb-6">Dashboard</h1>
 
@@ -133,7 +133,6 @@ const ArtisanDashboard = () => {
           )}
         </div>
       </div>
-    </DashboardLayout>
   );
 };
 

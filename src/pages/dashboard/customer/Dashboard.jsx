@@ -13,7 +13,6 @@ const CustomerDashboard = () => {
   );
 
   return (
-    <DashboardLayout role="customer">
       <div>
         <h1 className="text-3xl font-bold text-foreground mb-6">Dashboard</h1>
 
@@ -118,7 +117,6 @@ const CustomerDashboard = () => {
           )}
         </div>
       </div>
-    </DashboardLayout>
   );
 };
 

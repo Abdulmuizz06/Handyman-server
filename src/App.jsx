@@ -9,6 +9,10 @@ import Services from './pages/Services';
 import ArtisanProfile from './pages/ArtisanProfile';
 import Booking from './pages/Booking';
 
+// Layouts
+import DashboardLayout from './layouts/DashboardLayout';
+
+
 // Customer Dashboard Pages
 import CustomerDashboard from './pages/dashboard/customer/Dashboard';
 import CustomerProfile from './pages/dashboard/customer/Profile';
@@ -23,38 +27,47 @@ import ArtisanBookings from './pages/dashboard/artisan/Bookings';
 import ArtisanMessages from './pages/dashboard/artisan/Messages';
 import ArtisanSettings from './pages/dashboard/artisan/Settings';
 
+import { UserProvider } from './context/userContext';
+
 import NotFound from './pages/NotFound';
 
 const App = () => {
   return (
-    <BrowserRouter>
-      <Routes>
-        {/* Public Routes */}
-        <Route path="/" element={<Landing />} />
-        <Route path="/auth/login" element={<Login />} />
-        <Route path="/auth/register" element={<Register />} />
-        <Route path="/services" element={<Services />} />
-        <Route path="/artisan/:id" element={<ArtisanProfile />} />
-        <Route path="/booking/:artisanId" element={<Booking />} />
+    <UserProvider>
 
-        {/* Customer Dashboard Routes */}
-        <Route path="/dashboard/customer" element={<CustomerDashboard />} />
-        <Route path="/dashboard/customer/profile" element={<CustomerProfile />} />
-        <Route path="/dashboard/customer/bookings" element={<CustomerBookings />} />
-        <Route path="/dashboard/customer/messages" element={<CustomerMessages />} />
-        <Route path="/dashboard/customer/settings" element={<CustomerSettings />} />
+      <BrowserRouter>
+        <Routes>
+          {/* Public Routes */}
+          <Route path="/" element={<Landing />} />
+          <Route path="/auth/login" element={<Login />} />
+          <Route path="/auth/register" element={<Register />} />
+          <Route path="/services" element={<Services />} />
+          <Route path="/artisan/:id" element={<ArtisanProfile />} />
+          <Route path="/booking/:artisanId" element={<Booking />} />
 
-        {/* Artisan Dashboard Routes */}
-        <Route path="/dashboard/artisan" element={<ArtisanDashboard />} />
-        <Route path="/dashboard/artisan/profile" element={<ArtisanProfilePage />} />
-        <Route path="/dashboard/artisan/bookings" element={<ArtisanBookings />} />
-        <Route path="/dashboard/artisan/messages" element={<ArtisanMessages />} />
-        <Route path="/dashboard/artisan/settings" element={<ArtisanSettings />} />
+          <Route path="/dashboard" element={<DashboardLayout/>}>
 
-        {/* Catch-all 404 Route */}
-        <Route path="*" element={<NotFound />} />
-      </Routes>
-    </BrowserRouter>
+            {/* Customer Dashboard Routes */}
+            <Route path="customer" element={<CustomerDashboard />} />
+            <Route path="customer/profile" element={<CustomerProfile />} />
+            <Route path="customer/bookings" element={<CustomerBookings />} />
+            <Route path="customer/messages" element={<CustomerMessages />} />
+            <Route path="customer/settings" element={<CustomerSettings />} />
+
+            {/* Artisan Dashboard Routes */}
+            <Route path="artisan" element={<ArtisanDashboard />} />
+            <Route path="artisan/profile" element={<ArtisanProfilePage />} />
+            <Route path="artisan/bookings" element={<ArtisanBookings />} />
+            <Route path="artisan/messages" element={<ArtisanMessages />} />
+            <Route path="artisan/settings" element={<ArtisanSettings />} />
+          </Route>
+
+
+          {/* Catch-all 404 Route */}
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </BrowserRouter>
+    </UserProvider>
   );
 };
 
