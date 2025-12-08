@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState, useContext } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import MainLayout from '../layouts/MainLayout';
 import Button from '../components/Button';
@@ -7,11 +7,19 @@ import Input from '../components/Input';
 import Select from '../components/Select';
 import TextArea from '../components/TextArea';
 import { artisans } from '../data/artisans';
+import { tablesDB } from '../lib/appwrite';
+import { createRows } from '../utils/db';
+import { UserContext } from '../context/userContext';
+
+const DB_ID = import.meta.env.VITE_DB_ID;
+const BOOKINGS_COLLECTION = import.meta.env.VITE_BOOKINGS_TABLE_ID;
 
 const Booking = () => {
   const { artisanId } = useParams();
   const navigate = useNavigate();
   const artisan = artisans.find(a => a.id === artisanId);
+
+  const { user } = useContext(UserContext);
 
   const [bookingData, setBookingData] = useState({
     service: '',
@@ -21,12 +29,64 @@ const Booking = () => {
     notes: '',
   });
 
-  const handleSubmit = (e) => {
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    // TODO: connect to API
-    console.log('Booking data:', { artisanId, ...bookingData });
-    alert('Booking request submitted successfully!');
-    navigate('/dashboard/customer/bookings');
+    setError(null);
+
+    if (!user || !user.$id) {
+      setError('You must be signed in to make a booking.');
+      return;
+    }
+
+    if (!DB_ID || !BOOKINGS_COLLECTION) {
+      setError('Missing Appwrite DB or Collection ID. Check your .env.');
+      return;
+    }
+
+    const payload = {
+      artisanId: artisanId,
+      artisanName: artisan?.name || '',
+      service: bookingData.service,
+      date: bookingData.date,
+      time: bookingData.time,
+      location: bookingData.location,
+      notes: bookingData.notes,
+      priceEstimate: artisan?.priceRange || null,
+      status: 'upcoming',
+      userId: user.$id,
+      createdAt: new Date().toISOString(),
+    };
+
+    // permissions: always grant owner access; if artisan has appwriteId grant them too
+    const ownerRead = `user:${user.$id}`;
+    const ownerWrite = `user:${user.$id}`;
+    const reads = [ownerRead];
+    const writes = [ownerWrite];
+
+    if (artisan?.appwriteId) {
+      reads.push(`user:${artisan.appwriteId}`);
+      writes.push(`user:${artisan.appwriteId}`);
+    }
+
+    try {
+      setLoading(true);
+      // create row via utils/db helper (uses TablesDB.createRow)
+      await createRows(BOOKINGS_COLLECTION, payload);
+
+      // success
+      navigate('/dashboard/customer/bookings');
+    } catch (err) {
+      console.error('Booking creation failed', err);
+      setError(
+        err.message ||
+          'Failed to create booking. Check console and Appwrite permissions.'
+      );
+    } finally {
+      setLoading(false);
+    }
   };
 
   if (!artisan) {
@@ -114,12 +174,14 @@ const Booking = () => {
                 </p>
               </div>
 
+              {error && <p className="text-sm text-red-600">{error}</p>}
+
               <div className="flex gap-4">
-                <Button type="button" variant="outline" onClick={() => navigate(-1)}>
+                <Button type="button" variant="outline" onClick={() => navigate(-1)} disabled={loading}>
                   Cancel
                 </Button>
-                <Button type="submit" variant="primary" className="flex-1">
-                  Submit Booking Request
+                <Button type="submit" variant="primary" className="flex-1" disabled={loading}>
+                  {loading ? 'Booking...' : 'Submit Booking Request'}
                 </Button>
               </div>
             </form>

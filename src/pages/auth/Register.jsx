@@ -9,8 +9,6 @@ import TextArea from '../../components/TextArea';
 import { ID } from 'appwrite';
 import { account, tablesDB } from "../../lib/appwrite";
 
-const DB_ID = "your_database_id";
-const PROFILES_COLLECTION = "profiles_collection_id";
 
 const Register = () => {
   const navigate = useNavigate();

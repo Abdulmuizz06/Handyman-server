@@ -4,11 +4,15 @@ import Card, { CardContent } from "../../../components/Card";
 import Badge from "../../../components/Badge";
 import { artisanBookings } from "../../../data/bookings";
 
+
 const ArtisanDashboard = () => {
+  const [bookings, setBookings] = React.useState(artisanBookings);
+  
   const pendingBookings = artisanBookings.filter((b) => b.status === "pending");
   const confirmedBookings = artisanBookings.filter(
     (b) => b.status === "confirmed"
   );
+
 
   return (
 

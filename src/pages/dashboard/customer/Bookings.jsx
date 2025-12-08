@@ -3,32 +3,46 @@ import DashboardLayout from "../../../layouts/DashboardLayout";
 import Card, { CardContent } from "../../../components/Card";
 import Badge from "../../../components/Badge";
 import RatingStars from "../../../components/RatingStars";
-import { tablesDB } from "../../../lib/appwrite";
+import { getRows } from "../../../utils/db";
 import { UserContext } from "../../../context/userContext";
 
-const DB_ID = import.meta.env.VITE_APPWRITE_DB_ID;
-const BOOKINGS_COLLECTION = import.meta.env.VITE_APPWRITE_BOOKINGS_COLLECTION;
+const DB_ID = import.meta.env.VITE_DB_ID;
+const BOOKINGS_COLLECTION = import.meta.env.VITE_BOOKINGS_TABLE_ID;
 
 const CustomerBookings = () => {
   const [activeTab, setActiveTab] = useState("all");
   const [bookings, setBookings] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
-  const { user } = useContext(UserContext); 
+  const { user } = useContext(UserContext);
 
   useEffect(() => {
     const loadBookings = async () => {
-      if (!user) return;
+      if (!user) {
+        console.warn("No user session — skipping bookings fetch");
+        setLoading(false);
+        return;
+      }
 
       try {
-        const response = await databases.listDocuments(DB_ID, BOOKINGS_COLLECTION, [
-          Query.equal("userId", user.$id),
-        ]);
+        setError(null);
+        console.log("Fetching bookings from:", BOOKINGS_COLLECTION);
+        const response = await getRows(BOOKINGS_COLLECTION);
         console.log("Appwrite bookings response:", response);
 
-        setBookings(response.documents);
+        const allBookings = response?.documents || response?.rows || [];
+        
+        // Filter by current user
+        const userBookings = allBookings.filter(
+          (b) => b.userId === user.$id
+        );
+        
+        setBookings(userBookings);
       } catch (err) {
         console.error("Failed to load Appwrite bookings", err);
+        setError("Failed to load bookings. Please try again.");
+        setBookings([]);
       } finally {
         setLoading(false);
       }
@@ -36,7 +50,6 @@ const CustomerBookings = () => {
 
     loadBookings();
   }, [user]);
-  console.log("Loaded bookings:", bookings);
 
   const filteredBookings =
     activeTab === "all"
@@ -46,6 +59,15 @@ const CustomerBookings = () => {
   return (
       <div>
         <h1 className="text-3xl font-bold text-foreground mb-6">My Bookings</h1>
+
+        {/* Error Alert */}
+        {error && (
+          <Card className="mb-6 border-red-500 bg-red-50">
+            <CardContent className="p-4">
+              <p className="text-red-700">{error}</p>
+            </CardContent>
+          </Card>
+        )}
 
         {/* Tabs */}
         <div className="flex flex-wrap gap-2 mb-6">
@@ -65,13 +87,19 @@ const CustomerBookings = () => {
         </div>
 
         {/* Loading */}
-        {loading && <p className="text-muted-foreground">Loading...</p>}
+        {loading && (
+          <Card>
+            <CardContent className="p-8 text-center">
+              <p className="text-muted-foreground">Loading bookings...</p>
+            </CardContent>
+          </Card>
+        )}
 
         {/* Bookings */}
         {!loading && filteredBookings.length > 0 ? (
           <div className="space-y-4">
             {filteredBookings.map((booking) => (
-              <Card key={booking.$id}>
+              <Card key={booking.$id || booking.id}>
                 <CardContent className="p-6">
                   <div className="flex flex-col md:flex-row justify-between gap-4">
                     <div className="flex-1">
@@ -93,15 +121,17 @@ const CustomerBookings = () => {
                       </div>
 
                       <p className="text-muted-foreground mb-3">
-                        <span className="font-medium text-foreground">{booking.service}</span>{" "}
-                        - {booking.artisanSkill}
+                        <span className="font-medium text-foreground">
+                          {booking.service}
+                        </span>
+                        {booking.artisanSkill && ` - ${booking.artisanSkill}`}
                       </p>
 
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm text-muted-foreground">
                         <div>📅 {booking.date}</div>
                         <div>🕐 {booking.time}</div>
                         <div>📍 {booking.location}</div>
-                        <div>💰 {booking.price}</div>
+                        <div>💰 ${booking.price}</div>
                       </div>
 
                       {booking.status === "completed" && booking.rating && (
@@ -127,7 +157,9 @@ const CustomerBookings = () => {
           !loading && (
             <Card>
               <CardContent className="p-8 text-center">
-                <p className="text-muted-foreground">No bookings found</p>
+                <p className="text-muted-foreground">
+                  {bookings.length === 0 ? "No bookings yet" : "No bookings match this filter"}
+                </p>
               </CardContent>
             </Card>
           )

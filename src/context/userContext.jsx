@@ -15,7 +15,7 @@ const UserProvider = ({ children }) => {
           tableId:'users',
           rowId: currentUser.$id,
       })
-      console.log("userProfile",userProfile);
+      // console.log("userProfile",userProfile);
       setUser({email:userProfile.email, role:userProfile.role, $id:currentUser.$id, name:userProfile.fullName});
 
     };

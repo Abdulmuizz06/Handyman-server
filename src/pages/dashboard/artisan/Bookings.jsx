@@ -3,6 +3,9 @@ import DashboardLayout from '../../../layouts/DashboardLayout';
 import Card, { CardContent } from '../../../components/Card';
 import Badge from '../../../components/Badge';
 import { account, tablesDB } from "../../../lib/appwrite";
+import { Query } from 'appwrite';
+
+const BOOKINGS_COLLECTION = import.meta.env.VITE_BOOKINGS_TABLE_ID;
 
 const DB_ID = import.meta.env.VITE_APPWRITE_DB_ID;
 
@@ -16,9 +19,9 @@ const ArtisanBookings = () => {
     try {
       const user = await account.get();
 
-      const res = await tablesDB.listDocuments(
-        DB_ID,
-        [Query.equal("artisanId", user.$id)]
+      const res = await (DB_ID, import.meta.env.VITE_BOOKINGS_TABLE_ID, [
+        Query.equal('artisanId', user.$id),
+      ]
       );
 
       setBookings(res.documents);

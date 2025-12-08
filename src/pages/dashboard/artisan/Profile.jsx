@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import DashboardLayout from '../../../layouts/DashboardLayout';
 import Card, { CardHeader, CardContent } from '../../../components/Card';
 import Input from '../../../components/Input';
 import Select from '../../../components/Select';
@@ -24,7 +23,7 @@ const ArtisanProfile = () => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    // TODO: connect to API
+    // TODO: persist profile to Appwrite or backend
     console.log('Updated profile:', profile);
     setIsEditing(false);
     alert('Profile updated successfully!');

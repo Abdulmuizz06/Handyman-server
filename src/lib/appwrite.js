@@ -1,4 +1,4 @@
-import {Client, Account, ID, TablesDB , Teams} from 'appwrite';
+import {Client, Account, ID, TablesDB ,Query, Teams} from 'appwrite';
 
 export const client = new Client();
 
@@ -7,7 +7,7 @@ client
     .setProject(import.meta.env.VITE_PROJECT_ID) // Your project ID
 ;
 
-
+export const queries = Query;
 export const account = new Account(client);
 export const tablesDB = new TablesDB(client);
 export const id = ID

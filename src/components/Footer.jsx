@@ -41,15 +41,15 @@ const Footer = () => {
           <div>
             <h3 className="font-semibold mb-4">Contact</h3>
             <ul className="space-y-2 text-sm text-sidebar-foreground/70">
-              <li>Email: support@fixitnow.com</li>
-              <li>Phone: +234 800 000 0000</li>
+              <li>Email: lawalmuizz234@gmail.com</li>
+              <li>Phone: +234 806 241 8625</li>
               <li>Lagos, Nigeria</li>
             </ul>
           </div>
         </div>
 
         <div className="border-t border-sidebar-border mt-8 pt-8 text-center text-sm text-sidebar-foreground/70">
-          <p>&copy; 2024 FixItNow. All rights reserved.</p>
+          <p>&copy; Mullerchase 2025. All rights reserved.</p>
         </div>
       </div>
     </footer>

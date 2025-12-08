@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import DashboardLayout from '../../../layouts/DashboardLayout';
 import Card, { CardHeader, CardContent } from '../../../components/Card';
 import Input from '../../../components/Input';
 import Button from '../../../components/Button';
